@@ -18,8 +18,11 @@ package assets
 
 import (
 	"fmt"
+	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/spf13/viper"
@@ -371,5 +374,45 @@ func setFlag(name, k, v string) map[string]string {
 func checkMatches(t *testing.T, name string, got, expected map[string]string) {
 	if expected[name] != got[name] {
 		t.Errorf("expected %q to be %q, but got %q", name, expected[name], got[name])
+	}
+}
+
+func TestNvidiaDevicePluginCDI(t *testing.T) {
+	addon := *Addons["nvidia-device-plugin"]
+	addon.Registries = maps.Clone(addon.Registries)
+	for _, tc := range []struct {
+		driver, runtime, gpus string
+		cdi                   bool
+	}{
+		{"docker", "containerd", "all", true},
+		{"docker", "containerd", "nvidia", true},
+		{"docker", "containerd", "nvidia.com", true},
+		{"docker", "containerd", "", false},
+		{"docker", "containerd", "amd", false},
+		{"docker", "docker", "all", false},
+		{"kvm2", "containerd", "", false},
+	} {
+		t.Run(tc.driver+"/"+tc.runtime+"/"+tc.gpus, func(t *testing.T) {
+			cc := &config.ClusterConfig{Driver: tc.driver, GPUs: tc.gpus}
+			cc.KubernetesConfig.ContainerRuntime = tc.runtime
+			cc.KubernetesConfig.KubernetesVersion = "v1.35.0"
+			data := GenerateTemplateData(&addon, cc, NetworkInfo{}, addon.Images, nil, false)
+			manifest, err := addon.Assets[0].Evaluate(data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err := io.ReadAll(manifest)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, field := range []string{"cdi-cri", "NVIDIA_DRIVER_ROOT", "privileged: true", "mountPath: /driver-root", "mountPath: /var/run/cdi"} {
+				if strings.Contains(string(b), field) != tc.cdi {
+					t.Errorf("expected %q present=%t", field, tc.cdi)
+				}
+			}
+			if strings.Contains(string(b), "allowPrivilegeEscalation: false") == tc.cdi {
+				t.Errorf("unexpected security context for CDI=%t", tc.cdi)
+			}
+		})
 	}
 }

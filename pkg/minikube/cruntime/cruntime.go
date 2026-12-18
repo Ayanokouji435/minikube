@@ -246,6 +246,7 @@ func New(c Config) (Manager, error) {
 		}, nil
 	case "containerd":
 		return &Containerd{
+			GPUs:              c.GPUs,
 			Socket:            c.Socket,
 			Runner:            c.Runner,
 			ImageRepository:   c.ImageRepository,

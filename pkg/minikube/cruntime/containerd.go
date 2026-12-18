@@ -58,6 +58,7 @@ const (
 
 // Containerd contains containerd runtime state
 type Containerd struct {
+	GPUs              string
 	Socket            string
 	Runner            CommandRunner
 	ImageRepository   string
@@ -251,6 +252,13 @@ func (r *Containerd) Enable(disOthers bool, cgroupDriver string, inUserNamespace
 	}
 	if err := enableIPForwarding(r.Runner); err != nil {
 		return err
+	}
+
+	switch r.GPUs {
+	case "all", "nvidia", "nvidia.com":
+		assets.Addons["nvidia-device-plugin"].EnableByDefault()
+	case "amd":
+		assets.Addons["amd-gpu-device-plugin"].EnableByDefault()
 	}
 
 	// Otherwise, containerd will fail API requests with 'Unimplemented'

@@ -50,12 +50,16 @@ date: 2018-01-02
 - Start minikube with one of:
   - The NVIDIA Container Toolkit
     ```shell
-    minikube start --driver docker --container-runtime docker --gpus all
+    minikube start --driver docker --container-runtime containerd --gpus all
     ```
   - NVIDIA CDI resources
     ```shell
-    minikube start --driver docker --container-runtime docker --gpus nvidia.com
+    minikube start --driver docker --container-runtime containerd --gpus nvidia.com
     ```
+
+You can also use `--container-runtime docker`. GPU support is not tested in minikube CI.
+
+With containerd, the NVIDIA device plugin runs privileged and writes CDI specifications on the node. Pods must request `nvidia.com/gpu` to receive a GPU.
 
 {{% /tab %}}
 {{% tab none %}}
@@ -155,7 +159,7 @@ Also:
 - For quite a while, all Mac hardware (both laptops and desktops) have come with
   Intel or AMD GPUs (and not with NVIDIA GPUs). Recently, Apple added [support
   for eGPUs](https://support.apple.com/en-us/HT208544), but even then all the
-  supported GPUs listed are AMD’s.
+  supported GPUs listed are AMDÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s.
 
 - nvidia-docker [doesn't support
   macOS](https://github.com/NVIDIA/nvidia-docker/issues/101) either.

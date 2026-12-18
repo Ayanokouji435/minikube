@@ -950,6 +950,7 @@ func GenerateTemplateData(addon *Addon, cc *config.ClusterConfig, netInfo Networ
 		CustomIngressCert       string
 		IngressAPIVersion       string
 		ContainerRuntime        string
+		NvidiaCDI               bool
 		RegistryAliases         string
 		Images                  map[string]string
 		Registries              map[string]string
@@ -971,6 +972,7 @@ func GenerateTemplateData(addon *Addon, cc *config.ClusterConfig, netInfo Networ
 		RegistryAliases:        cfg.RegistryAliases,
 		IngressAPIVersion:      "v1", // api version for ingress (eg, "v1beta1"; defaults to "v1" for k8s 1.19+)
 		ContainerRuntime:       cfg.ContainerRuntime,
+		NvidiaCDI:              cc.Driver == "docker" && cfg.ContainerRuntime == "containerd" && (cc.GPUs == "all" || cc.GPUs == "nvidia" || cc.GPUs == "nvidia.com"),
 		Images:                 images,
 		Registries:             addon.Registries,
 		CustomRegistries:       customRegistries,

@@ -43,14 +43,41 @@ spec:
         env:
           - name: FAIL_ON_INIT_ERROR
             value: "false"
+{{- if .NvidiaCDI }}
+          - name: DEVICE_LIST_STRATEGY
+            value: "cdi-cri"
+          - name: NVIDIA_DRIVER_ROOT
+            value: "/"
+        # Discover GPUs directly without making NVIDIA the default runtime.
+        securityContext:
+          privileged: true
+{{- else }}
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
             drop: ["ALL"]
+{{- end }}
         volumeMounts:
         - name: device-plugin
           mountPath: /var/lib/kubelet/device-plugins
+{{- if .NvidiaCDI }}
+        - name: node-root
+          mountPath: /driver-root
+          readOnly: true
+        - name: cdi
+          mountPath: /var/run/cdi
+{{- end }}
       volumes:
       - name: device-plugin
         hostPath:
           path: /var/lib/kubelet/device-plugins
+{{- if .NvidiaCDI }}
+      - name: node-root
+        hostPath:
+          path: /
+          type: Directory
+      - name: cdi
+        hostPath:
+          path: /var/run/cdi
+          type: DirectoryOrCreate
+{{- end }}

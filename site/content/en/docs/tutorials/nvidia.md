@@ -159,7 +159,7 @@ Also:
 - For quite a while, all Mac hardware (both laptops and desktops) have come with
   Intel or AMD GPUs (and not with NVIDIA GPUs). Recently, Apple added [support
   for eGPUs](https://support.apple.com/en-us/HT208544), but even then all the
-  supported GPUs listed are AMDÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s.
+  supported GPUs listed are AMD’s.
 
 - nvidia-docker [doesn't support
   macOS](https://github.com/NVIDIA/nvidia-docker/issues/101) either.

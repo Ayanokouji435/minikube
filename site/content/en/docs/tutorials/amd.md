@@ -18,7 +18,7 @@ Support is provided by the [AMD GPU device plugin for Kubernetes](https://github
 
 ## Using the docker driver
 
-- Ensure you have an AMD driver installed, you can check if one is installed by running `rocminfo`, if one is not installed follow the [RadeonÃ¢â€žÂ¢ Driver Installation Guide](https://amdgpu-install.readthedocs.io/en/latest/)
+- Ensure you have an AMD driver installed, you can check if one is installed by running `rocminfo`, if one is not installed follow the [Radeon™ Driver Installation Guide](https://amdgpu-install.readthedocs.io/en/latest/)
 
 - Delete existing minikube (optional)
 
